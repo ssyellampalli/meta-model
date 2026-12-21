@@ -1,6 +1,6 @@
 /* Offline support for the Meta Model practice app.
    When you change any file, raise VERSION (v1 -> v2) so phones pick up the update. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'ssy-meta-model-' + VERSION;
 const FILES = [
   './', 'index.html', 'data.json', 'manifest.webmanifest',

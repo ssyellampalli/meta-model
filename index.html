@@ -153,6 +153,11 @@ details .in{padding-bottom:16px;display:flex;flex-direction:column;gap:8px}
 footer.sig{text-align:center;font-size:13px;color:var(--stone);padding:6px 16px 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .loading{padding:40px 8px;text-align:center;color:var(--stone)}
+.chip.sel{border:2px solid var(--head);background:var(--pick);font-weight:700;padding:7px 11px;box-shadow:0 2px 0 var(--copper)}
+.selbar{display:flex;gap:8px;margin-top:12px}.selbar .wholebtn{flex:1}
+.wholebtn[aria-pressed="true"]{border:2px solid var(--head);background:var(--pick);font-weight:700}
+.wholebadge{margin-top:10px;border-radius:10px;padding:8px 12px;font-size:15px}
+.wholebadge.D{background:var(--sageTint)}.wholebadge.G{background:var(--copperTint)}.wholebadge.X{background:var(--burgTint)}
 .chip .more{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--copper);color:#fff;font-size:14px;line-height:20px;text-align:center;font-weight:700}
 .chip.shown{border-style:dotted}
 .fb2{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:15px}
@@ -288,10 +293,13 @@ var PDEF = {}; PATS.forEach(function(p){ PDEF[p[1]] = {f:p[0], def:p[2], clue:p[
 function canon(p){ for (var i=0;i<PATS.length;i++){ if (p.replace(/\s+/g,' ').indexOf(PATS[i][1])===0) return PATS[i][1]; } return p; }
 function aOrAn(w){ if (w==='Mind Reading'||w==='Cause and Effect') return ''; return /^(Uni|Use)/i.test(w) ? 'a' : /^[AEIOU]/i.test(w) ? 'an' : 'a'; }
 
-function newPractice(s){ return {s:s, res:{}, tries:{}, extra:{}, finished:false, filter:null, fb:null, pending:null}; }
+function newPractice(s){ return {s:s, res:{}, tries:{}, extra:{}, sel:{}, whole:false, finished:false, filter:null, fb:null}; }
+function isWide(r){ var n=cur.s.toks.length, c=canon(r.pattern); return !r.tok.length || ((c==='Complex Equivalence'||c==='Cause and Effect'||c==='Presupposition') && r.tok.length>=2) || r.phrase.indexOf('\u2026')>=0 || r.phrase.indexOf('...')>=0 || r.tok.length>=Math.max(3,Math.ceil(n*0.6)); }
+function selList(){ return Object.keys(cur.sel).map(Number).sort(function(a,b){return a-b;}); }
+function selLabel(ks){ var out='', prev=-2; ks.forEach(function(k){ var w=cur.s.toks[k].replace(/[\u201c\u201d".,!?;:]+$/,'').replace(/^[\u201c\u201d"]+/,''); out+= (out? (k===prev+1?' ':' \u2026 '):'')+w; prev=k; }); return out; }
 function rowsAtWord(k){ var out=[]; cur.s.rows.forEach(function(r,ri){ if (r.tok.indexOf(k)>=0) out.push(ri); }); return out; }
 function openRows(k){ return rowsAtWord(k).filter(function(ri){ return !cur.res[ri]; }); }
-function countable(){ var n=[]; cur.s.rows.forEach(function(r,ri){ if (r.tok.length) n.push(ri); }); return n; }
+function countable(){ return cur.s.rows.map(function(r,ri){ return ri; }); }
 function resolvedCount(){ return countable().filter(function(ri){ return cur.res[ri]; }).length; }
 function wordState(k){
   var rs=rowsAtWord(k), done=rs.filter(function(ri){return cur.res[ri];});
@@ -307,7 +315,7 @@ function render(){
   var total=countable().length, got=resolvedCount();
   h+='<section class="card" aria-labelledby="q"><div class="ctx">'+esc(s.context)+'</div>'+
      '<h1 class="quote" id="q">\u201c'+esc(s.text)+'\u201d</h1>';
-  if (!cur.finished) h+='<p class="small muted" style="margin:10px 0 0">Step 1 \u00b7 Tap a word you think carries a pattern, then name the pattern.</p>';
+  if (!cur.finished) h+='<p class="small muted" style="margin:10px 0 0">Step 1 \u00b7 Tap one word, or several words that go together, or choose the whole sentence. Then name the pattern.</p>';
   h+='<div class="chips" role="group" aria-label="Words in the statement">';
   s.toks.forEach(function(t,k){
     var st=wordState(k), cls='chip', lab='';
@@ -315,9 +323,19 @@ function render(){
     else if (st.extra) { cls+=' extra'; lab=', no pattern here'; }
     else if (cur.finished && rowsAtWord(k).length) { cls+=' miss'; }
     var dis = cur.finished ? ' disabled' : '';
-    h+='<button class="'+cls+'" data-k="'+k+'"'+dis+' aria-label="'+esc(t+lab)+'">'+esc(t)+(st.open&&!cur.finished?'<span class="more" aria-hidden="true">+</span>':'')+'</button>';
+    var on = !cur.finished && (cur.sel[k] || cur.whole);
+    if (on) cls+=' sel';
+    h+='<button class="'+cls+'" data-k="'+k+'"'+dis+(cur.finished?'':' aria-pressed="'+(on?'true':'false')+'"')+' aria-label="'+esc(t+lab)+'">'+esc(t)+(st.open&&!cur.finished?'<span class="more" aria-hidden="true">+</span>':'')+'</button>';
   });
   h+='</div>';
+  var wholeRows=cur.s.rows.map(function(r,ri){return ri;}).filter(function(ri){ return !cur.s.rows[ri].tok.length && cur.res[ri]; });
+  wholeRows.forEach(function(ri){ var r=cur.s.rows[ri]; h+='<div class="wholebadge '+fOf(r.pattern)+'">Whole sentence: <b>'+esc(r.pattern)+'</b></div>'; });
+  if (!cur.finished){
+    var ks=selList(), any=ks.length||cur.whole;
+    h+='<div class="selbar"><button class="btn ghost wholebtn" id="wholeBtn" aria-pressed="'+(cur.whole?'true':'false')+'">'+(cur.whole?'\u2713 ':'')+'Whole sentence</button>'+
+       (any?'<button class="btn ghost" id="clearSel" style="flex:0 0 auto">Clear</button>':'')+'</div>';
+    if (any) h+='<button class="btn dark" id="nameBtn" style="width:100%;margin-top:10px">Name the pattern for \u201c'+esc(cur.whole?'the whole sentence':selLabel(ks))+'\u201d</button>';
+  }
   if (cur.fb){
     h+='<div class="fb2 '+cur.fb.kind+'" role="status" aria-live="polite"><div class="fbh">'+cur.fb.head+'</div>'+cur.fb.body+'</div>';
   } else h+='<div role="status" aria-live="polite" class="visually-hidden"></div>';
@@ -337,7 +355,7 @@ function render(){
     h+='<section class="card"><div class="label">The patterns</div><div style="margin-top:6px">';
     s.rows.forEach(function(r,ri){
       var f=fOf(r.pattern), v=cur.res[ri];
-      var tag = !r.tok.length ? 'whole sentence' : v==='first' ? 'right first time' : v==='hint' ? 'after a hint' : 'shown';
+      var tag = v==='first' ? 'right first time' : v==='hint' ? 'after a hint' : 'shown';
       h+='<div class="find"><div class="h"><span class="ph">'+esc(r.phrase)+'</span><span class="pill '+f+'">'+esc(r.pattern)+'</span><span class="tag'+(v==='first'?' got':'')+'">'+tag+'</span></div>'+
         '<div class="why">'+esc(r.why)+'</div><ul class="qs">'+r.q.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul></div>';
     });
@@ -376,13 +394,17 @@ function render(){
   }
   view.innerHTML=h;
   if(cur.focusK!=null){ var fc=view.querySelector('.chip[data-k="'+cur.focusK+'"]'); cur.focusK=null; if(fc) fc.focus({preventScroll:true}); }
+  if(cur.focusSel){ var fs=document.getElementById(cur.focusSel); cur.focusSel=null; if(fs) fs.focus({preventScroll:true}); }
 
   var prev=s.i>0, next=s.i<D.length-1;
   foot.innerHTML='<nav class="foot" aria-label="Statements"><button class="btn ghost" id="prev"'+(prev?'':' disabled')+'>\u2039 Previous</button><button class="btn primary" id="next"'+(next?'':' disabled')+'>'+(s.n===20&&next?'Worksheet '+(s.ws+1)+' \u203a':'Next \u203a')+'</button></nav>';
   document.getElementById('prev').onclick=function(){ open(s.i-1); };
   document.getElementById('next').onclick=function(){ open(s.i+1); };
   document.getElementById('wsSheet').onclick=function(){ sheet(s.ws); };
-  [].forEach.call(view.querySelectorAll('.chip[data-k]:not([disabled])'),function(b){ b.onclick=function(){ tapWord(+b.dataset.k, b); }; });
+  [].forEach.call(view.querySelectorAll('.chip[data-k]:not([disabled])'),function(b){ b.onclick=function(){ toggleWord(+b.dataset.k); }; });
+  var wb=document.getElementById('wholeBtn'); if(wb) wb.onclick=function(){ cur.whole=!cur.whole; cur.sel={}; cur.focusSel='wholeBtn'; render(); };
+  var cb=document.getElementById('clearSel'); if(cb) cb.onclick=function(){ cur.whole=false; cur.sel={}; render(); };
+  var nb=document.getElementById('nameBtn'); if(nb) nb.onclick=function(){ nameSelection(nb); };
   var fin=document.getElementById('finish'); if(fin) fin.onclick=finishStep1;
   [].forEach.call(view.querySelectorAll('.opt[data-f]'),function(b){ b.onclick=function(){
     cur.filter=b.dataset.f; var ok=cur.filter===majorKey(s.major);
@@ -398,22 +420,39 @@ function finishStep1(){
   var c=view.querySelector('.find'); if(c) setTimeout(function(){ c.closest('.card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); },60);
 }
 
-function tapWord(k, btn){
-  var word=cur.s.toks[k].replace(/[\u201c\u201d".,!?;:]+$/,'').replace(/^[\u201c\u201d"]+/,'');
-  var all=rowsAtWord(k), open_=openRows(k);
-  if (all.length && !open_.length){
-    var names=all.map(function(ri){return cur.s.rows[ri].pattern;}).join(' and ');
-    cur.fb={kind:'info', head:'Already named', body:'<p>\u201c'+esc(word)+'\u201d: '+esc(names)+'. Try another word.</p>'};
-    render(); return;
-  }
-  if (cur.extra[k]){ cur.fb={kind:'info', head:'Already checked', body:'<p>No pattern is marked on \u201c'+esc(word)+'\u201d in the answer key.</p>'}; render(); return; }
-  picker(k, word, btn);
+function toggleWord(k){
+  cur.whole=false;
+  if (cur.sel[k]) delete cur.sel[k]; else cur.sel[k]=1;
+  cur.focusK=k; render();
 }
 
-function picker(k, word, btn){
+function nameSelection(btn){
+  var ks=selList(), label=cur.whole?'the whole sentence':selLabel(ks);
+  var cands=candidates(ks);
+  if (!cur.whole && !cands.length){
+    var allRows=[]; ks.forEach(function(k){ rowsAtWord(k).forEach(function(ri){ if(allRows.indexOf(ri)<0) allRows.push(ri); }); });
+    if (allRows.length){
+      cur.fb={kind:'info', head:'Already named', body:'<p>\u201c'+esc(label)+'\u201d: '+esc(allRows.map(function(ri){return cur.s.rows[ri].pattern;}).join(' and '))+'. Try other words.</p>'};
+      cur.sel={}; render(); return;
+    }
+  }
+  picker(label, btn);
+}
+
+function candidates(ks){
+  var rows=cur.s.rows, out=[];
+  rows.forEach(function(r,ri){
+    if (cur.res[ri]) return;
+    if (cur.whole){ out.push(ri); return; }
+    if (r.tok.some(function(k){ return ks.indexOf(k)>=0; })) out.push(ri);
+  });
+  return out;
+}
+
+function picker(label, btn){
   lastFocus=btn;
   var h='<div class="grab"></div><div class="label" id="sheetTitle">Name the pattern</div>'+
-    '<h2 class="serif" style="font-size:24px;color:var(--head);margin:2px 0 10px">\u201c'+esc(word)+'\u201d is\u2026</h2>';
+    '<h2 class="serif" style="font-size:22px;color:var(--head);margin:2px 0 10px">\u201c'+esc(label)+'\u201d is\u2026</h2>';
   ['D','G','X'].forEach(function(f){
     h+='<div class="pgh" style="color:'+({D:'var(--sageText)',G:'var(--copperText)',X:'var(--burgText)'})[f]+'"><i class="sw" style="background:'+FCOL[f]+'"></i>'+FNAME[f]+'</div><div class="pgrid">';
     PATS.forEach(function(p){ if(p[0]!==f) return;
@@ -423,48 +462,80 @@ function picker(k, word, btn){
   });
   h+='<button class="btn ghost" id="pCancel" style="width:100%;margin-top:12px">Cancel</button>';
   panel.innerHTML=h; sheetEl.classList.add('open'); sheetEl.setAttribute('aria-hidden','false');
-  [].forEach.call(panel.querySelectorAll('.pbtn'),function(b){ b.onclick=function(){ closeSheet(); answer(k, word, b.dataset.p); }; });
+  [].forEach.call(panel.querySelectorAll('.pbtn'),function(b){ b.onclick=function(){ closeSheet(); answer(label, b.dataset.p); }; });
   document.getElementById('pCancel').onclick=closeSheet;
   var f=panel.querySelector('.pbtn'); if(f) f.focus();
 }
 
-function answer(k, word, p){
-  cur.focusK=k;
-  var s=cur.s, open_=openRows(k), all=rowsAtWord(k);
-  var def=PDEF[p];
-  if (!all.length){
-    cur.extra[k]=1;
-    cur.fb={kind:'bad', head:'No pattern on \u201c'+esc(word)+'\u201d',
-      body:'<p>The answer key marks no pattern on this word, so there is nothing to recover here.</p>'+
-           '<p class="def"><b>'+esc(p)+'</b> is '+esc(def.def.charAt(0).toLowerCase()+def.def.slice(1))+'. Typical words: '+esc(def.clue)+'.</p>'};
-    render(); return;
+function art(p){ var a=aOrAn(p); return a?a+' ':''; }
+function lc(t){ return t.charAt(0).toLowerCase()+t.slice(1); }
+
+function answer(label, p){
+  var s=cur.s, ks=selList(), whole=cur.whole, def=PDEF[p];
+  var cands=candidates(ks);
+  var finishSel=function(){ cur.sel={}; cur.whole=false; cur.focusSel='wholeBtn'; render(); };
+  var anyPattern=function(){ return cur.s.rows.map(function(r,ri){return ri;}).filter(function(ri){ return !cur.res[ri] && canon(cur.s.rows[ri].pattern)===p; }); };
+  var defLine='<p class="def"><b>'+esc(p)+'</b> is '+esc(lc(def.def))+'. Typical words: '+esc(def.clue)+'.</p>';
+
+  if (whole){
+    var wideHit=cands.filter(function(ri){ return canon(s.rows[ri].pattern)===p && isWide(s.rows[ri]); })[0];
+    if (wideHit!==undefined){ return credit(wideHit, p, finishSel, 'the whole sentence'); }
+    var narrow=anyPattern();
+    if (narrow.length){
+      var r0=s.rows[narrow[0]];
+      cur.fb={kind:'info', head:'Close: there is '+esc(art(p))+esc(p)+' here, on particular words',
+        body:'<p>This pattern sits on '+(r0.tok.length===1?'one word':'a few words')+', not the whole sentence. Select just '+(r0.tok.length===1?'that word':'those words')+' and name it again.</p>'+defLine};
+      return finishSel();
+    }
+    var wideRows=cands.filter(function(ri){ return isWide(s.rows[ri]); });
+    if (wideRows.length){ return wrongAttempt(wideRows[0], p, finishSel, 'the whole sentence'); }
+    cur.fb={kind:'bad', head:'Not across the whole sentence', body:'<p>The answer key has no '+esc(p)+' in this statement, and the patterns still to find sit on particular words. Try selecting words instead.</p>'+defLine};
+    return finishSel();
   }
-  var hit=open_.filter(function(ri){ return canon(s.rows[ri].pattern)===p; })[0];
-  if (hit!==undefined){
-    var r=s.rows[hit];
-    cur.res[hit]= cur.tries[hit] ? 'hint' : 'first';
-    var left=openRows(k).length;
-    cur.fb={kind:'good', head:'Right: \u201c'+esc(r.phrase)+'\u201d is '+aOrAn(p)+' '+esc(p),
-      body:'<p>'+esc(r.why)+'</p>'+(r.q[0]?'<p class="ask"><b>Ask:</b> '+esc(r.q[0])+'</p>':'')+
-           (left?'<p class="next"><b>This word carries another pattern too.</b> Tap it again.</p>':'')+
-           (resolvedCount()===countable().length&&!left?'<p class="next"><b>You have named every pattern.</b> Go to step 2.</p>':'')};
-    render(); return;
+
+  if (!cands.length){
+    ks.forEach(function(k){ if(!rowsAtWord(k).length) cur.extra[k]=1; });
+    var elsewhere=anyPattern().length;
+    cur.fb={kind:'bad', head:'No pattern on \u201c'+esc(label)+'\u201d',
+      body:'<p>The answer key marks no pattern on '+(ks.length>1?'these words':'this word')+'.'+(elsewhere?' There <b>is</b> '+esc(art(p))+esc(p)+' in this statement, on other words.':'')+'</p>'+defLine};
+    return finishSel();
   }
-  // wrong pattern on a pattern word
-  var tgt=open_[0], r2=s.rows[tgt], right=canon(r2.pattern), rd=PDEF[right]||{f:fOf(r2.pattern),def:'',clue:''};
+  var hit=cands.filter(function(ri){ return canon(s.rows[ri].pattern)===p; })[0];
+  if (hit!==undefined) return credit(hit, p, finishSel, label);
+  var tgt=cands.filter(function(ri){ return fOf(s.rows[ri].pattern)===PDEF[p].f; })[0];
+  if (tgt===undefined) tgt=cands[0];
+  return wrongAttempt(tgt, p, finishSel, label);
+}
+
+function credit(ri, p, done, label){
+  var r=cur.s.rows[ri];
+  cur.res[ri]= cur.tries[ri] ? 'hint' : 'first';
+  var where = r.tok.length ? '\u201c'+esc(r.phrase)+'\u201d' : 'The whole sentence';
+  var note = (label!=='the whole sentence' && r.tok.length && selLabel(r.tok).toLowerCase()!==label.toLowerCase()) ? '<p class="def">The answer key marks the phrase \u201c'+esc(r.phrase)+'\u201d.</p>' : '';
+  var left = cur.whole ? 0 : candidates(selList()).length;
+  cur.fb={kind:'good', head:'Right: '+where+' '+(r.tok.length?'is':'carries')+' '+esc(art(p))+esc(p),
+    body:'<p>'+esc(r.why)+'</p>'+note+(r.q[0]?'<p class="ask"><b>Ask:</b> '+esc(r.q[0])+'</p>':'')+
+         (left?'<p class="next"><b>Your selection carries another pattern too.</b> Select it again and name the next one.</p>':'')+
+         (resolvedCount()===countable().length?'<p class="next"><b>You have named every pattern.</b> Go to step 2.</p>':'')};
+  return done();
+}
+
+function wrongAttempt(tgt, p, done, label){
+  var r2=cur.s.rows[tgt], right=canon(r2.pattern), rd=PDEF[right]||{f:fOf(r2.pattern),def:'',clue:''}, def=PDEF[p];
   cur.tries[tgt]=(cur.tries[tgt]||0)+1;
-  var chosen='<p class="def">You chose <b>'+esc(p)+'</b>: '+esc(def.def.charAt(0).toLowerCase()+def.def.slice(1))+'.</p>';
+  var chosen='<p class="def">You chose <b>'+esc(p)+'</b>: '+esc(lc(def.def))+'.</p>';
   if (cur.tries[tgt]===1){
-    cur.fb={kind:'bad', head:'Not quite: \u201c'+esc(word)+'\u201d is not '+aOrAn(p)+' '+esc(p),
-      body:chosen+'<p class="hint"><b>Hint:</b> it is a <b>'+FNAME[rd.f]+'</b> pattern. Ask yourself: '+esc(hintQ(rd.f))+' Tap the word to try again.</p>'};
+    cur.fb={kind:'bad', head:'Not quite: \u201c'+esc(label)+'\u201d is not '+esc(art(p))+esc(p),
+      body:chosen+'<p class="hint"><b>Hint:</b> it is a <b>'+FNAME[rd.f]+'</b> pattern. Ask yourself: '+esc(hintQ(rd.f))+' Select it again and try another pattern.</p>'};
   } else {
     cur.res[tgt]='shown';
-    cur.fb={kind:'bad', head:'The answer: \u201c'+esc(r2.phrase)+'\u201d is '+aOrAn(right)+' '+esc(r2.pattern),
-      body:chosen+'<p><b>Why it is '+esc(right)+':</b> '+esc(r2.why)+'</p>'+(rd.def?'<p class="def">'+esc(right)+' is '+esc(rd.def.charAt(0).toLowerCase()+rd.def.slice(1))+'. Typical words: '+esc(rd.clue)+'.</p>':'')+
-           (openRows(k).length?'<p class="next"><b>This word carries another pattern too.</b> Tap it again.</p>':'')};
+    var where = r2.tok.length ? '\u201c'+esc(r2.phrase)+'\u201d' : 'the whole sentence';
+    cur.fb={kind:'bad', head:'The answer: '+where+' '+(r2.tok.length?'is':'carries')+' '+esc(art(right))+esc(r2.pattern),
+      body:chosen+'<p><b>Why it is '+esc(right)+':</b> '+esc(r2.why)+'</p>'+(rd.def?'<p class="def">'+esc(right)+' is '+esc(lc(rd.def))+'. Typical words: '+esc(rd.clue)+'.</p>':'')};
   }
-  render();
+  return done();
 }
+
 function hintQ(f){
   return f==='D' ? 'what has been left out \u2013 who, what, how, or compared with what?'
        : f==='G' ? 'what rule, limit or \u201calways\u201d is being set?'
