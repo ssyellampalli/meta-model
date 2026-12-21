@@ -1,0 +1,81 @@
+META MODEL PRACTICE APP
+Dr. Siva Sankar Yellampalli · NLP Practitioner Series
+==========================================================
+
+WHAT IS IN THIS FOLDER
+  index.html             the app
+  data.json              all 600 statements from the State-Profile workbook
+  manifest.webmanifest   app name, icon and colours (makes it installable)
+  sw.js                  offline support (the app works with no internet)
+  icons/                 the SSY app icons
+
+Keep every file together, in the same folder layout. The app only
+installs when it is served from a web address that starts with https://
+(all the free hosts below do this). Opening index.html straight from
+your computer will show the app, but it will not install or work offline.
+
+
+STEP 1 · PUT IT ONLINE (pick one free host)
+----------------------------------------------------------
+Option A: Netlify (easiest, no technical tools)
+  1. Unzip this file.
+  2. Go to netlify.com and sign up for a free account.
+  3. Choose to add a new site by deploying manually, then drag the
+     unzipped "ssy-meta-model-app" folder onto the upload area.
+  4. Netlify gives you an address like https://something.netlify.app
+     In the site settings you can change "something" to a name such
+     as ssy-meta-model.
+
+Option B: GitHub Pages
+  1. Create a free account at github.com and a new public repository,
+     for example "meta-model-app".
+  2. Use "Add file" > "Upload files" and upload everything inside the
+     folder (index.html at the top level, plus the icons folder).
+  3. In the repository go to Settings > Pages, choose the main branch
+     as the source, and save. After a minute your app is at
+     https://YOUR-USERNAME.github.io/meta-model-app/
+
+Option C: Cloudflare Pages
+  Sign up at pages.cloudflare.com, create a project by uploading
+  assets directly, and upload the folder.
+
+To use your own domain (for example app.yourname.com), each host has
+a "custom domain" setting that walks you through it.
+
+
+STEP 2 · INSTALL IT ON A PHONE
+----------------------------------------------------------
+Share the https:// address with your trainees.
+
+  iPhone / iPad  Open the address in Safari, tap the Share button,
+                 then "Add to Home Screen".
+  Android        Open it in Chrome. Tap "Install the app" on the
+                 app's home page, or use the Chrome menu >
+                 "Install app" / "Add to Home screen".
+  Computer       In Chrome or Edge, click the install icon at the
+                 right of the address bar.
+
+The SSY icon then appears with the other apps, opens full screen and
+works without internet after the first visit.
+
+
+STEP 3 · UPDATING THE APP LATER
+----------------------------------------------------------
+  1. Replace the changed files (for example a new data.json).
+  2. Open sw.js in any text editor and change   const VERSION = 'v1';
+     to 'v2' (then 'v3' next time, and so on).
+  3. Upload the folder again to the same host.
+Installed apps pick up the new version the next time they are opened
+with internet (sometimes on the second opening).
+
+
+GOOD TO KNOW
+----------------------------------------------------------
+  * Anyone with the address can open the app. If the workbook is paid
+    course material, keep the address private, or ask for a version
+    with a password or login.
+  * Each trainee's progress is saved on their own phone only. It is not
+    sent anywhere, and you cannot see it. Clearing the browser's data
+    or uninstalling the app clears it.
+  * The app uses Palatino and Calibri where the phone has them; other
+    phones show a similar serif and sans-serif font.

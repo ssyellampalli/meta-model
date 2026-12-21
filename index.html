@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3B2D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meta Model">
+<title>Meta Model practice</title>
+<meta name="claude:search" content="A phone-first practice app for the NLP Meta Model with 600 statements in 30 worksheets. Tap the words in each statement that carry a pattern, choose which filter leads (Deletion, Generalisation or Distortion), then read the state of the person, questions to ask and a sample coaching dialogue. Forest green and copper workbook styling with progress saved on the device.">
+<style>
+:root{color-scheme:light dark;
+  --forest:#1F3B2D; --copper:#B5653A; --sage:#5B8A72; --burg:#7D2E3E; --mist:#C8D6CC;
+  --head:light-dark(#1F3B2D,#CFE3D6); --copperText:light-dark(#8E4A26,#EBAA84); --copperTint:light-dark(#F6E7DC,#3A2619);
+  --sageText:light-dark(#35594A,#9CC7B1); --sageTint:light-dark(#E4EEE8,#1F3329); --burgText:light-dark(#7D2E3E,#E8A0AE); --burgTint:light-dark(#F2E2E5,#3A1E24);
+  --stone:light-dark(#5F625C,#A9AFA6); --ink:light-dark(#262A27,#E9ECE6); --linen:light-dark(#F7F5EF,#121A15); --rule:light-dark(#DCD8CB,#33433A); --white:light-dark(#FFFFFF,#1B261F); --pick:light-dark(#EEF3EF,#25382D); --page:light-dark(#E9E6DC,#0B100D);
+  --serif:'Palatino Linotype',Palatino,'Book Antiqua','TeX Gyre Pagella',Georgia,serif;
+  --sans:Calibri,Carlito,'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page)}
+body{font-family:var(--sans);color:var(--ink);font-size:17px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--linen);display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--rule)}
+.serif{font-family:var(--serif)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--forest);color:#fff;border-bottom:3px solid var(--copper);padding:10px 12px calc(10px) 8px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+.iconbtn{background:transparent;border:0;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.iconbtn:focus-visible{outline:2px solid #E9A57F;outline-offset:1px}
+.brand{flex:1;line-height:1.2;min-width:0}
+.brand .a{font-size:12px;letter-spacing:1.2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .s{font-size:11px;letter-spacing:1.8px;color:#E9A57F}
+.mono{font-family:var(--serif);border:1.5px solid var(--copper);color:#E9A57F;font-style:italic;font-weight:700;letter-spacing:2px;padding:1px 7px;font-size:15px;flex:none}
+
+main{flex:1;padding:16px 16px 24px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--white);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.label{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--stone);text-transform:uppercase}
+h1,h2,h3{margin:0}
+.muted{color:var(--stone)}
+.small{font-size:15px}
+
+/* progress */
+.bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--copper);border-radius:3px;transition:width .3s}
+
+/* home */
+.hero{background:var(--forest);color:#fff;border-radius:14px;padding:22px 20px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.2}
+.hero .bar{background:rgba(255,255,255,.18);margin:14px 0 6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:0;padding:12px 18px;font-weight:700;text-decoration:none}
+.btn.primary{background:var(--copper);color:#fff}
+.btn.dark{background:var(--forest);color:#fff}
+.btn.ghost{background:var(--white);border:1px solid var(--rule);color:var(--ink);font-weight:400}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.ws:focus-visible,summary:focus-visible,.dot:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.ws{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--white);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;min-height:64px}
+.ws .num{font-family:var(--serif);font-weight:700;color:var(--copperText);font-size:20px;width:30px;flex:none;text-align:center}
+.ws .t{flex:1;min-width:0}
+.ws .t b{display:block;font-weight:700;line-height:1.3}
+.ws .t span{font-size:14px;color:var(--stone)}
+.ring{flex:none;font-size:13px;color:var(--stone);text-align:right;min-width:44px}
+.ring.done{color:var(--sageText);font-weight:700}
+.group{margin:10px 2px 0}
+
+/* practice */
+.crumb{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--stone);gap:8px}
+.ctx{font-size:12px;letter-spacing:2px;color:var(--copperText);font-weight:700;text-transform:uppercase}
+.quote{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.3;color:var(--head);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{position:relative;border:1px solid var(--rule);background:var(--white);border-radius:10px;padding:8px 12px;min-height:44px;min-width:44px;font-size:17px;line-height:1.3;transition:background .15s,border-color .15s}
+.chip[aria-pressed="true"]{border:2px solid var(--head);background:var(--pick);font-weight:700;padding:7px 11px}
+.chip.ok-D{background:var(--sageTint);border:2px solid var(--sage);font-weight:700;padding:7px 11px}
+.chip.ok-G{background:var(--copperTint);border:2px solid var(--copper);font-weight:700;padding:7px 11px}
+.chip.ok-X{background:var(--burgTint);border:2px solid var(--burg);font-weight:700;padding:7px 11px}
+.chip.miss{border:2px dashed var(--stone);padding:7px 11px}
+.chip.extra{text-decoration:line-through;color:var(--stone);background:var(--linen)}
+.chip:disabled{cursor:default;color:inherit}
+.score{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--linen)}
+.score .big{font-family:var(--serif);font-size:28px;color:var(--head);font-weight:700;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--stone);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.find{border-top:1px solid var(--rule);padding:12px 0 2px}
+.find:first-child{border-top:0;padding-top:4px}
+.find .h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.find .ph{font-family:var(--serif);font-weight:700;font-size:18px}
+.pill{font-size:13px;border-radius:999px;padding:2px 10px;font-weight:700}
+.pill.D{background:var(--sageTint);color:var(--sageText)}
+.pill.G{background:var(--copperTint);color:var(--copperText)}
+.pill.X{background:var(--burgTint);color:var(--burgText)}
+.tag{font-size:12px;color:var(--stone)}
+.tag.got{color:var(--sageText);font-weight:700}
+.qs{margin:6px 0 0;padding-left:18px;font-size:15px}
+.why{font-size:15px;color:var(--stone);margin-top:2px}
+
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--rule);background:var(--white);border-radius:12px;padding:12px 14px;min-height:52px}
+.opt .sw{width:16px;height:16px;border-radius:4px}
+.opt.right{border:2px solid var(--sage);background:var(--sageTint);font-weight:700}
+.opt.wrong{border:2px solid var(--burg);background:var(--burgTint)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.meter div{background:var(--linen);border-radius:10px;padding:8px 10px;border-top:4px solid var(--rule)}
+.meter .n{font-family:var(--serif);font-size:24px;color:var(--head);line-height:1.1}
+.meter .k{font-size:11px;letter-spacing:1.2px;font-weight:700}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px}
+.fb.good{background:var(--sageTint)}
+.fb.bad{background:var(--burgTint)}
+.state h3{font-family:var(--serif);font-size:23px;color:var(--head);line-height:1.25;margin:4px 0 8px}
+.kv{margin-top:10px;font-size:15px}
+.kv b{color:var(--head)}
+.kv.pt{background:var(--linen);border-radius:10px;padding:10px 12px}
+
+details.card{padding:0 18px}
+details summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:700;color:var(--head);cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'+';font-size:24px;color:var(--copper);font-weight:400}
+details[open] summary::after{content:'–'}
+details .in{padding-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:8px 12px;font-size:15px}
+.b.c{align-self:flex-start;background:var(--forest);color:#fff;border-radius:14px 14px 14px 4px}
+.b.s{align-self:flex-end;background:var(--copperTint);border-radius:14px 14px 4px 14px;font-style:italic}
+.note{font-size:15px;border-radius:10px;padding:10px 12px}
+.note.r{background:var(--sageTint)}
+.note.o{border:1px solid var(--copper);background:var(--white)}
+.note.t{background:var(--linen)}
+
+.foot{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--rule);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:4}
+.foot>*{flex:1}
+.toast{min-height:22px;font-size:14px;color:var(--stone);text-align:center}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.open{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(20,30,24,.45);border:0;width:100%}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--linen);border-radius:18px 18px 0 0;max-height:82vh;overflow:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.grab{width:44px;height:5px;background:var(--rule);border-radius:3px;margin:6px auto 10px}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.dot{min-height:48px;border-radius:10px;border:1px solid var(--rule);background:var(--white);font-weight:700}
+.dot.d1{background:var(--sageTint);border-color:var(--sage)}
+.dot.d0{background:var(--copperTint);border-color:var(--copper)}
+.dot.cur{outline:3px solid var(--head);outline-offset:1px}
+footer.sig{text-align:center;font-size:13px;color:var(--stone);padding:6px 16px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.loading{padding:40px 8px;text-align:center;color:var(--stone)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="iconbtn" id="homeBtn" aria-label="All worksheets"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="brand"><div class="a">DR. SIVA SANKAR YELLAMPALLI</div><div class="s">NLP PRACTITIONER SERIES</div></div>
+    <span class="mono" aria-hidden="true">SSY</span>
+  </header>
+  <main id="view" tabindex="-1"><p class="loading">Loading 600 statements…</p></main>
+  <div id="foot"></div>
+</div>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <button class="bg" id="sheetBg" aria-label="Close"></button>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheetPanel"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var D = [];
+var TITLES = ["Unspecified Nouns","Unspecified Verbs","Comparisons","Judgements","Nominalisations","Modal Operators of Possibility","Modal Operators of Necessity","Universal Quantifiers","Complex Equivalence","Presuppositions","Cause and Effect","Mind Reading","Deletions in practice","Generalisations in practice","Distortions in practice","Commonly confused pairs I","Commonly confused pairs II","Leadership conversations","Admissions conversations","Teachers and the classroom","Students and learners","Workplace communication","Relationships and family","Coaching conversations","Parents and children","Career and self-development","Teams and performance reviews","Advanced: multi-pattern sentences","Advanced: longer client statements","Comprehensive assessment"];
+var GROUPS = [[1,12,"One pattern at a time"],[13,17,"Patterns by filter and confused pairs"],[18,27,"All patterns in context"],[28,30,"Advanced and assessment"]];
+var FILTER = {"Unspecified Noun":"D","Unspecified Verb":"D","Comparison":"D","Judgement":"D","Nominalisation":"D","Universal Quantifier":"G","Modal Operator of Possibility":"G","Modal Operator of Necessity":"G","Mind Reading":"X","Cause and Effect":"X","Complex Equivalence":"X","Presupposition":"X"};
+var FNAME = {D:"Deletion",G:"Generalisation",X:"Distortion"};
+var FCOL = {D:"#5B8A72",G:"#B5653A",X:"#7D2E3E"};
+function fOf(p){ for (var k in FILTER){ if (p.indexOf(k)===0) return FILTER[k]; } return 'D'; }
+function majorKey(m){ return m.indexOf('Blended')===0 ? 'B' : ({Deletion:'D',Generalisation:'G',Distortion:'X'})[m]; }
+
+// ---- storage (per browser, best effort)
+var KEY='ssy-mm-practice-v1', S={done:{},last:0};
+try{ var raw=localStorage.getItem(KEY); if(raw){ S=JSON.parse(raw); S.done=S.done||{}; } }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+var byWs = {};
+var view = document.getElementById('view'), foot = document.getElementById('foot');
+var cur = null; // practice state
+
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function doneIn(ws){ return byWs[ws].filter(function(s){return S.done[s.i];}).length; }
+function totalDone(){ return Object.keys(S.done).length; }
+
+
+// ---------------- install as an app
+var deferred=null;
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var hideInstall=false; try{ hideInstall=localStorage.getItem('ssy-mm-install-hide')==='1'; }catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(!cur && D.length) home(); });
+window.addEventListener('appinstalled',function(){ deferred=null; standalone=true; if(!cur && D.length) home(); });
+function installCard(){
+  if(standalone||hideInstall) return '';
+  var body;
+  if(deferred) body='<button class="btn dark" id="instBtn" style="width:100%;margin-top:10px">Install the app</button>';
+  else if(isIOS) body='<p class="small" style="margin:6px 0 0">In Safari, tap <b>Share</b> <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>, then <b>Add to Home Screen</b>.</p>';
+  else body='<p class="small" style="margin:6px 0 0">Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
+  return '<section class="card" style="display:flex;gap:14px;align-items:flex-start"><img src="icons/icon-192.png" alt="" width="52" height="52" style="border-radius:12px;flex:none">'+
+    '<div style="flex:1"><b>Put this on your home screen</b><div class="small muted">Opens full screen and works without internet.</div>'+body+
+    '<button class="btn ghost" id="instHide" style="min-height:40px;padding:6px 12px;font-size:14px;margin-top:8px">Not now</button></div></section>';
+}
+function bindInstall(){
+  var b=document.getElementById('instBtn'); if(b) b.onclick=function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; home(); }); };
+  var h=document.getElementById('instHide'); if(h) h.onclick=function(){ hideInstall=true; try{ localStorage.setItem('ssy-mm-install-hide','1'); }catch(e){} home(); };
+}
+if('serviceWorker' in navigator && location.protocol!=='file:'){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+// ---------------- HOME
+function home(){
+  cur=null; if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  var n=totalDone(), last=D[S.last||0];
+  var h='<section class="hero"><div class="label" style="color:#E9A57F">Practice workbook · State-profile edition</div>'+
+    '<h1 style="margin-top:6px">Meta Model practice</h1>'+
+    '<p style="margin:6px 0 0;color:#DDE6DF" class="small">Tap the words that carry a pattern, pick the leading filter, then read the state of the person.</p>'+
+    '<div class="bar" role="progressbar" aria-label="Statements practised" aria-valuemin="0" aria-valuemax="600" aria-valuenow="'+n+'"><i style="width:'+(n/6)+'%"></i></div>'+
+    '<div class="small" style="color:#DDE6DF">'+n+' of 600 statements practised</div></section>'+
+    installCard()+'<div class="row"><button class="btn primary" id="cont">'+(n?'Continue':'Start')+' · '+last.ws+'.'+last.n+'</button><button class="btn ghost" id="rand">Random</button></div>';
+  GROUPS.forEach(function(g){
+    h+='<div class="label group">'+esc(g[2])+'</div>';
+    for (var w=g[0]; w<=g[1]; w++){
+      var dn=doneIn(w), ctx=byWs[w][0].context;
+      h+='<button class="ws" data-ws="'+w+'"><span class="num">'+w+'</span><span class="t"><b>'+esc(TITLES[w-1])+'</b><span>'+esc(ctx)+(w>12?' and more':'')+'</span></span><span class="ring'+(dn===20?' done':'')+'">'+(dn===20?'Done':dn+'/20')+'</span></button>';
+    }
+  });
+  h+='<button class="btn ghost" id="reset" style="margin-top:8px;font-size:15px">Clear my progress</button>';
+  view.innerHTML=h; foot.innerHTML='<footer class="sig"><span class="serif" style="color:var(--copperText);font-style:italic;font-weight:700">SSY</span> · Dr. Siva Sankar Yellampalli · NLP Practitioner Series</footer>';
+  bindInstall();
+  document.getElementById('cont').onclick=function(){ open(S.last||0); };
+  document.getElementById('rand').onclick=function(){ open(Math.floor(Math.random()*D.length)); };
+  var rs=document.getElementById('reset'); rs.onclick=function(){ if(rs.dataset.arm){ S={done:{},last:0}; save(); home(); } else { rs.dataset.arm='1'; rs.textContent='Tap again to clear progress on this device'; rs.style.borderColor='#7D2E3E'; } };
+  [].forEach.call(view.querySelectorAll('.ws'),function(b){ b.onclick=function(){ var w=+b.dataset.ws; var first=byWs[w].filter(function(s){return !S.done[s.i];})[0]||byWs[w][0]; open(first.i); }; });
+  window.scrollTo(0,0);
+}
+
+// ---------------- PRACTICE
+function open(i){
+  i=Math.max(0,Math.min(D.length-1,i));
+  var s=D[i]; S.last=i; save();
+  cur={s:s, picked:{}, checked:false, filter:null};
+  location.hash='s'+s.ws+'-'+s.n;
+  render(); window.scrollTo(0,0); view.focus({preventScroll:true});
+}
+
+function render(){
+  var s=cur.s, list=byWs[s.ws], pos=s.n;
+  var h='<div class="crumb"><button class="btn ghost" id="wsSheet" style="min-height:40px;padding:6px 12px;font-size:14px">Worksheet '+s.ws+' · '+pos+' of 20 ▾</button><span>'+doneIn(s.ws)+' done</span></div>'+
+    '<div class="bar"><i style="width:'+(pos/20*100)+'%"></i></div>';
+  // step 1
+  h+='<section class="card" aria-labelledby="q"><div class="ctx">'+esc(s.context)+'</div>'+
+     '<h1 class="quote" id="q">“'+esc(s.text)+'”</h1>';
+  if(!cur.checked){
+    h+='<p class="small muted" style="margin:10px 0 0">Step 1 · Tap every word that carries a pattern.</p>';
+  }
+  var tokState=tokenStates();
+  h+='<div class="chips" role="group" aria-label="Words in the statement">';
+  s.toks.forEach(function(t,k){
+    var cls='chip', st=tokState[k], lab='';
+    if(cur.checked){
+      if(st.f && cur.picked[k]) { cls+=' ok-'+st.f; lab=', found: '+st.names; }
+      else if(st.f) { cls+=' miss'; lab=', missed: '+st.names; }
+      else if(cur.picked[k]) { cls+=' extra'; lab=', not a pattern word'; }
+      h+='<button class="'+cls+'" disabled aria-label="'+esc(t+lab)+'">'+esc(t)+'</button>';
+    } else {
+      h+='<button class="'+cls+'" data-k="'+k+'" aria-pressed="'+(cur.picked[k]?'true':'false')+'">'+esc(t)+'</button>';
+    }
+  });
+  h+='</div>';
+  if(!cur.checked){
+    h+='<div class="row" style="margin-top:16px"><button class="btn ghost" id="skip">Show answers</button><button class="btn dark" id="check">Check my words</button></div>';
+  } else {
+    var sc=score();
+    h+='<div class="score" aria-live="polite"><span class="big">'+sc.found+'/'+sc.total+'</span><span class="small">'+
+      (sc.total? (sc.found===sc.total?'You found every pattern phrase.':'pattern phrases found. Dashed words were missed.') : 'This statement carries its pattern in the whole sentence.')+
+      (sc.extra? ' '+sc.extra+' extra word'+(sc.extra>1?'s':'')+' struck through.':'')+'</span></div>'+
+      '<div class="legend"><span><i class="sw" style="background:#5B8A72"></i>Deletion</span><span><i class="sw" style="background:#B5653A"></i>Generalisation</span><span><i class="sw" style="background:#7D2E3E"></i>Distortion</span></div>';
+  }
+  h+='</section>';
+
+  if(cur.checked){
+    // patterns found
+    h+='<section class="card"><div class="label">The patterns</div><div style="margin-top:6px">';
+    s.rows.forEach(function(r){
+      var f=fOf(r.pattern), got=r.tok.length && r.tok.every(function(k){return cur.picked[k];}) ;
+      var some=r.tok.some(function(k){return cur.picked[k];});
+      h+='<div class="find"><div class="h"><span class="ph">'+esc(r.phrase)+'</span><span class="pill '+f+'">'+esc(r.pattern)+'</span>'+
+        (r.tok.length? '<span class="tag'+(some?' got':'')+'">'+(got?'found':some?'partly found':'missed')+'</span>':'')+'</div>'+
+        '<div class="why">'+esc(r.why)+'</div><ul class="qs">'+r.q.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul></div>';
+    });
+    h+='</div></section>';
+
+    // step 2
+    var mk=majorKey(s.major);
+    h+='<section class="card" aria-labelledby="s2"><div class="label" id="s2">Step 2 · Which filter leads?</div><div class="opts">';
+    [['D','Deletion'],['G','Generalisation'],['X','Distortion'],['B','Blended (a tie)']].forEach(function(o){
+      var c='opt';
+      if(cur.filter){ if(o[0]===mk) c+=' right'; else if(o[0]===cur.filter) c+=' wrong'; }
+      var sw=o[0]==='B'?'background:linear-gradient(90deg,#5B8A72 33%,#B5653A 33% 66%,#7D2E3E 66%)':'background:'+FCOL[o[0]];
+      h+='<button class="'+c+'" data-f="'+o[0]+'"'+(cur.filter?' disabled':'')+'><span class="sw" style="'+sw+'"></span>'+o[1]+'</button>';
+    });
+    h+='</div>';
+    if(cur.filter){
+      var ok=cur.filter===mk;
+      h+='<div class="meter"><div style="border-top-color:#5B8A72"><div class="k" style="color:var(--sageText)">DELETION</div><div class="n">'+s.counts[0]+'</div></div>'+
+         '<div style="border-top-color:#B5653A"><div class="k" style="color:var(--copperText)">GENERALISATION</div><div class="n">'+s.counts[1]+'</div></div>'+
+         '<div style="border-top-color:#7D2E3E"><div class="k" style="color:var(--burgText)">DISTORTION</div><div class="n">'+s.counts[2]+'</div></div></div>'+
+         '<div class="fb '+(ok?'good':'bad')+'" aria-live="polite"><b>'+(ok?'Yes: ':'Not quite: ')+esc(s.major)+'</b> leads · '+esc(s.load)+'.'+
+         (ok?'':' Count each pattern row once, by its filter. The highest count leads; a tie is blended.')+'</div>';
+    }
+    h+='</section>';
+
+    if(cur.filter){
+      h+='<section class="card state"><div class="label">State of the person</div><h3>'+esc(s.state)+'</h3>'+
+        (s.stateText?'<div class="small">'+esc(s.stateText)+'</div>':'')+
+        (s.undertone?'<div class="kv"><b>Undertone:</b> '+esc(s.undertone)+'</div>':'')+
+        (s.points?'<div class="kv pt"><b>Points to:</b> '+esc(s.points)+'</div>':'')+
+        (s.wayIn?'<div class="kv"><b>Way in:</b> '+esc(s.wayIn)+'</div>':'')+'</section>';
+      h+='<details class="card"><summary>Sample dialogue</summary><div class="in">'+
+        s.dialogue.map(function(l){return '<div class="b '+(l[0]==='coach'?'c':'s')+'">'+esc(l[1])+'</div>';}).join('')+
+        (s.refined?'<div class="note r"><b>Refined statement:</b> '+esc(s.refined)+'</div>':'')+
+        (s.outcome?'<div class="note o"><b style="color:var(--copperText)">Move to outcome:</b> '+esc(s.outcome)+'</div>':'')+
+        (s.teaching?'<div class="note t"><b>Teaching point:</b> '+esc(s.teaching)+'</div>':'')+'</div></details>';
+    }
+  }
+  view.innerHTML=h;
+
+  var prev=s.i>0, next=s.i<D.length-1;
+  foot.innerHTML='<nav class="foot" aria-label="Statements"><button class="btn ghost" id="prev"'+(prev?'':' disabled')+'>‹ Previous</button><button class="btn primary" id="next"'+(next?'':' disabled')+'>'+(s.n===20&&next?'Worksheet '+(s.ws+1)+' ›':'Next ›')+'</button></nav>';
+  document.getElementById('prev').onclick=function(){ open(s.i-1); };
+  document.getElementById('next').onclick=function(){ open(s.i+1); };
+  document.getElementById('wsSheet').onclick=function(){ sheet(s.ws); };
+
+  [].forEach.call(view.querySelectorAll('.chip[data-k]'),function(b){ b.onclick=function(){ var k=+b.dataset.k; if(cur.picked[k]) delete cur.picked[k]; else cur.picked[k]=1; b.setAttribute('aria-pressed',cur.picked[k]?'true':'false'); }; });
+  var ck=document.getElementById('check'); if(ck) ck.onclick=function(){ cur.checked=true; render(); };
+  var sk=document.getElementById('skip'); if(sk) sk.onclick=function(){ cur.checked=true; cur.picked={}; render(); };
+  [].forEach.call(view.querySelectorAll('.opt[data-f]'),function(b){ b.onclick=function(){
+    cur.filter=b.dataset.f; var ok=cur.filter===majorKey(s.major);
+    S.done[s.i]={w:score().found+'/'+score().total,f:ok?1:0}; save(); render();
+    var st=view.querySelector('.state'); if(st) setTimeout(function(){ st.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); },60);
+  }; });
+}
+
+function tokenStates(){
+  var s=cur.s, out=s.toks.map(function(){return {f:null,names:''};});
+  s.rows.forEach(function(r){ r.tok.forEach(function(k){ var o=out[k]; if(!o.f) o.f=fOf(r.pattern); o.names+= (o.names?', ':'')+r.pattern; }); });
+  return out;
+}
+function score(){
+  var s=cur.s, tot=0, found=0, inPh={};
+  s.rows.forEach(function(r){ if(!r.tok.length) return; tot++; r.tok.forEach(function(k){inPh[k]=1;}); if(r.tok.some(function(k){return cur.picked[k];})) found++; });
+  var extra=Object.keys(cur.picked).filter(function(k){return !inPh[k];}).length;
+  return {total:tot,found:found,extra:extra};
+}
+
+// ---------------- worksheet sheet
+var sheetEl=document.getElementById('sheet'), panel=document.getElementById('sheetPanel'), lastFocus=null;
+function sheet(ws){
+  lastFocus=document.activeElement;
+  var h='<div class="grab"></div><div class="label" id="sheetTitle">Worksheet '+ws+'</div><h2 class="serif" style="font-size:22px;color:var(--head);margin:2px 0 4px">'+esc(TITLES[ws-1])+'</h2>'+
+    '<div class="small muted">Green: filter right · Copper: practised · White: not yet</div><div class="dots">';
+  byWs[ws].forEach(function(s){ var d=S.done[s.i]; h+='<button class="dot'+(d?(d.f?' d1':' d0'):'')+(cur&&cur.s.i===s.i?' cur':'')+'" data-i="'+s.i+'" aria-label="Statement '+s.n+(d?', practised':'')+'">'+s.n+'</button>'; });
+  h+='</div><div class="row" style="margin-top:14px"><button class="btn ghost" data-ws="'+(ws-1)+'"'+(ws>1?'':' disabled')+'>‹ Worksheet '+(ws-1||'')+'</button><button class="btn ghost" data-ws="'+(ws+1)+'"'+(ws<30?'':' disabled')+'>Worksheet '+(ws<30?ws+1:'')+' ›</button></div>'+
+    '<button class="btn dark" id="allWs" style="width:100%;margin-top:10px">All worksheets</button>';
+  panel.innerHTML=h; sheetEl.classList.add('open'); sheetEl.setAttribute('aria-hidden','false');
+  [].forEach.call(panel.querySelectorAll('.dot'),function(b){ b.onclick=function(){ closeSheet(); open(+b.dataset.i); }; });
+  [].forEach.call(panel.querySelectorAll('[data-ws]'),function(b){ b.onclick=function(){ sheet(+b.dataset.ws); }; });
+  document.getElementById('allWs').onclick=function(){ closeSheet(); home(); };
+  var f=panel.querySelector('.dot.cur')||panel.querySelector('.dot'); if(f) f.focus();
+}
+function closeSheet(){ sheetEl.classList.remove('open'); sheetEl.setAttribute('aria-hidden','true'); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+document.getElementById('sheetBg').onclick=closeSheet;
+sheetEl.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet(); });
+document.getElementById('homeBtn').onclick=function(){ closeSheet(); home(); };
+
+function route(){
+  var m=/^#s(\d+)-(\d+)$/.exec(location.hash||'');
+  if(m && byWs[+m[1]] && byWs[+m[1]][+m[2]-1]){ var t=byWs[+m[1]][+m[2]-1]; if(!cur||cur.s.i!==t.i) open(t.i); }
+  else if(cur) home();
+}
+window.addEventListener('hashchange',route);
+var hot=window.claude&&window.claude.hot;
+function boot(saved){
+  fetch('data.json').then(function(r){return r.json();}).then(function(d){
+    D=d; D.forEach(function(s,i){ s.i=i; (byWs[s.ws]=byWs[s.ws]||[]).push(s); });
+    if(saved&&typeof saved.i==='number'&&D[saved.i]){ open(saved.i); cur.picked=saved.picked||{}; cur.checked=!!saved.checked; cur.filter=saved.filter||null; render(); }
+    else { var m=/^#s(\d+)-(\d+)$/.exec(location.hash||''); if(m&&byWs[+m[1]]&&byWs[+m[1]][+m[2]-1]) open(byWs[+m[1]][+m[2]-1].i); else home(); }
+  }).catch(function(){ view.innerHTML='<p class="loading">The statements could not load. Reload the page to try again.</p>'; });
+}
+if(hot&&hot.snapshot) hot.snapshot(function(){ return cur?{i:cur.s.i,picked:cur.picked,checked:cur.checked,filter:cur.filter}:{}; });
+if(hot&&hot.ready) hot.ready(function(d){ boot(d); }); else boot(hot&&hot.data);
+})();
+</script>
+</body>
+</html>
